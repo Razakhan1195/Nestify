@@ -1,7 +1,7 @@
 "use client";
 import {useRef,useState} from "react";
 import styles from "./public-page.module.css";
-const topics=["App support","Waitlist","Privacy request","Account deletion","Partnerships"];
+const topics=["App support","Privacy request","Account deletion","Partnerships"];
 export function ContactForm({initialTopic="App support"}:{initialTopic?:string}) {
  const [topic,setTopic]=useState(initialTopic),[email,setEmail]=useState(''),[name,setName]=useState(''),[message,setMessage]=useState(''),[website,setWebsite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reference,setReference]=useState('');
  const lock=useRef(false),id=useRef('');

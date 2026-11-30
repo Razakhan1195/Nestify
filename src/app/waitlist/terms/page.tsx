@@ -3,17 +3,15 @@ export const metadata = { title: "Founding member offer | Rezlee" };
 export default function Page() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-6 py-14">
-      <Link href="/#waitlist">← Rezlee</Link>
+      <Link href="/">← Rezlee</Link>
       <h1 className="text-3xl font-semibold">The founding 10,000</h1>
       <p>
-        Available public founding memberships are reserved in signup order,
-        one per email address. Email confirmation is not required to join.
-        When all public founding places are allocated, you can still join
-        the launch waitlist without a lifetime membership.
+        This offer is closed. Existing reservations were allocated in signup order,
+        one per email address.
       </p>
       <p>
         Create your Rezlee account using your waitlist email to claim
-        your membership at launch. Your reservation is personal and
+        your reserved membership. Your reservation is personal and
         non-transferable. Lifetime means for as long as Rezlee operates the app;
         it is not a guarantee that the service will operate indefinitely.
       </p>
@@ -24,10 +22,9 @@ export default function Page() {
       </p>
       <p>
         You can unsubscribe from launch emails without losing an existing
-        reservation. App availability and the launch date are not yet
-        guaranteed.
+        reservation.
       </p>
-      <p className="text-sm text-muted-foreground">Updated October 12, 2026.</p>
+      <p className="text-sm text-muted-foreground">Updated November 29, 2026.</p>
       <a href="/waitlist/privacy">Waitlist privacy →</a>
     </main>
   );

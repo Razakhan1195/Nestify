@@ -12,16 +12,11 @@ export default function Page() {
       <p className="font-semibold text-primary">REZLEE · FOUNDING MEMBERS</p>
       <h1 className="text-3xl font-semibold">No confirmation needed.</h1>
       <p>
-        We’ve simplified the Rezlee waitlist. If you previously signed up,
-        you no longer need to confirm your email. Existing reservations are
-        preserved.
+        Rezlee is available to download. If you reserved a founding membership,
+        use your original email address when you create your account.
       </p>
-      <p>
-        Want to check? Enter the same email on our waitlist form.
-        Your existing registration won’t use another membership place.
-      </p>
-      <Link href="/#waitlist" className="inline-block underline">
-        Back to Rezlee
+      <Link href="/download" className="inline-block underline">
+        Download Rezlee
       </Link>
     </main>
   );

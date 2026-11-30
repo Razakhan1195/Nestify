@@ -10,6 +10,6 @@ export async function GET(request: Request) {
 <p style="font-size:17px;line-height:1.6;color:#58665F;">${roadmap ? "Share ideas, vote and follow our roadmap in the Rezlee mobile app." : "Your account, bills, records and household live in the Rezlee mobile app."}</p>
 <a href="${href}" style="display:inline-block;padding:16px 24px;border-radius:12px;background:#264D3E;color:#FAF7EF;text-decoration:none;font-weight:600;">Open Rezlee</a>
 <p style="font-size:15px;line-height:1.6;color:#58665F;margin-top:28px;">Already have the app open? Switch back to Rezlee to continue.</p>
-<p style="font-size:15px;line-height:1.6;color:#58665F;">On a computer? Continue on your phone. If you haven’t installed Rezlee, use your testing invitation, then open this link again.</p>
+<p style="font-size:15px;line-height:1.6;color:#58665F;">On a computer? Continue on your phone. You can <a href="/download">download Rezlee</a> and then open this link again.</p>
 </main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" } });
 }

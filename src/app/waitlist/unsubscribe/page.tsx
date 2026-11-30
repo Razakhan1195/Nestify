@@ -22,7 +22,7 @@ export default async function Page({
         id={p.id ?? ""}
         token={p.token ?? ""}
       />
-      <Link href="/#waitlist" className="mt-8 block underline">
+      <Link href="/" className="mt-8 block underline">
         Back to Rezlee
       </Link>
     </main>
