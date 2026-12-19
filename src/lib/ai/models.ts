@@ -10,7 +10,7 @@ export const AI_MODELS = {
   // cheap, and handles multi-modal file input well.
   vision: "google/gemini-2.5-flash",
   // Deeper text-only structured reasoning for repair diagnosis.
-  text: "openai/gpt-5-mini",
+  text: "openai/gpt-6.1-terra",
   // Fast structured generation for an interactive home-maintenance plan.
   maintenance: "google/gemini-2.5-flash",
   // Secondary fast model if the primary returns no structured output.

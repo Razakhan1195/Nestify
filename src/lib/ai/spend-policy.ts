@@ -3,7 +3,7 @@ import type { LanguageModelMiddleware } from "ai";
 import type { LanguageModelV3Usage } from "@ai-sdk/provider";
 export const spendFeatures = ["assistant", "document", "repair", "gmail", "quote", "maintenance"] as const;
 export type SpendFeature = typeof spendFeatures[number];
-export const ALLOWED_SPEND_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite", "openai/gpt-5-mini"]);
+export const ALLOWED_SPEND_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite", "openai/gpt-6.1-terra"]);
 export type SpendReservation = boolean | { settle: (usage: LanguageModelV3Usage) => Promise<void>; failed?: (error: unknown) => Promise<void> };
 export function completeUsage(usage: LanguageModelV3Usage) {
   const input = usage?.inputTokens?.total, output = usage?.outputTokens?.total;

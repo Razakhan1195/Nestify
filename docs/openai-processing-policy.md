@@ -28,11 +28,11 @@ This is an initial implementation boundary, not a permanent prohibition on using
 ## Direct OpenAI controls
 
 - Dedicated server secret REZLEE_OPENAI_API_KEY; no mobile/web bundle secret. Require REZLEE_OPENAI_DIRECT_ENABLED=true as well.
-- Fixed official Responses endpoint and gpt-5-mini. No arbitrary base URL, model, API-key or routing override from a request.
+- Fixed official Responses endpoint and gpt-6.1-terra. No arbitrary base URL, model, API-key or routing override from a request.
 - store:false; no previous response/conversation, hosted tools, remote file references or Files API uploads. PDF/image data is sent inline and filenames are generic.
 - Standard API processing is not ZDR. OpenAI does not train on API content by default; standard abuse-monitoring content may be retained for up to 30 days, with applicable legal and safety exceptions. Service metadata is distinct from response storage.
 - Existing authenticated consent, ownership, daily allowances, rate controls and dollar reservations remain in effect. Every provider attempt must reserve before disclosure and settle using reported input/output totals, including reasoning tokens.
-- Direct gpt-5-mini maps to the existing openai/gpt-5-mini price record. No unpriced model is admitted. Unknown failures keep their reservation.
+- Direct gpt-6.1-terra maps to the reviewed openai/gpt-6.1-terra price record. No unpriced model is admitted. Unknown failures keep their reservation.
 - No automatic fallback from protected data to standard-retention OpenAI. Missing direct configuration preserves protected routing. A failed configured direct request returns the existing recoverable customer error; it does not silently fan out to another provider.
 - Do not log prompt, original, response body, customer filename, credential or detailed provider error. Existing fixed failure classifications remain.
 

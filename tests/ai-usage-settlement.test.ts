@@ -65,3 +65,28 @@ test("unexpected reported costs trigger a stop instead of quietly exceeding the 
     assert.equal((await db.query<{v:boolean}>("select enabled v from rezlee_ai_spend_config")).rows[0].v, false);
   } finally { await db.close(); }
 });
+
+test("Terra bills at the reviewed standard and long-context rates", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create role anon; create role authenticated; create role service_role;");
+    for (const file of [
+      "202610130004_ai_dollar_admission.sql",
+      "202610160007_ai_usage_settlement.sql",
+      "202612190001_openai_terra_rates.sql",
+    ]) {
+      await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
+    }
+    await db.exec("update rezlee_ai_spend_config set enabled=true");
+    for (const [input, cents] of [[272000, 32], [272001, 62]]) {
+      const id = randomUUID();
+      const admitted = await db.query<{state: string}>(
+        "select reserve_rezlee_ai_attempt($1, 'document', 'openai/gpt-6.1-terra') as state", [id]);
+      assert.equal(admitted.rows[0].state, "allowed");
+      await db.query("select settle_rezlee_ai_attempt($1,$2,2000)", [id, input]);
+      const result = await db.query<{settled_cents: number}>(
+        "select settled_cents from rezlee_ai_spend_attempts where id=$1", [id]);
+      assert.equal(result.rows[0].settled_cents, cents);
+    }
+  } finally { await db.close(); }
+});

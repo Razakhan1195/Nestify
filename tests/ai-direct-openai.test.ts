@@ -19,7 +19,7 @@ function fixture(allowed = true) {
   const base = independentOpenAIModel(config, async (url, init) => {
     requests.push({ url: String(url), body: JSON.parse(String(init?.body)) });
     return Response.json({
-      id: "resp_synthetic", object: "response", created_at: 1, model: "gpt-5-mini", status: "completed",
+      id: "resp_synthetic", object: "response", created_at: 1, model: "gpt-6.1-terra", status: "completed",
       output: [{ id: "msg_synthetic", type: "message", role: "assistant", status: "completed",
         content: [{ type: "output_text", text: '{"amount":42}', annotations: [] }] }],
       usage: { input_tokens: 20, output_tokens: 8, total_tokens: 28,
@@ -37,7 +37,7 @@ test("direct processing requires an explicit server flag and dedicated key", () 
     { ...config, REZLEE_OPENAI_DIRECT_ENABLED: "false" }, { ...config, REZLEE_OPENAI_API_KEY: " " }]) {
     assert.equal(independentOpenAIModel(env), null);
   }
-  assert.equal(independentOpenAIModel(config)?.modelId, "gpt-5-mini");
+  assert.equal(independentOpenAIModel(config)?.modelId, "gpt-6.1-terra");
 });
 test("real SDK serializes a stateless direct request, validates output and settles total usage", async () => {
   const f = fixture();
@@ -48,13 +48,13 @@ test("real SDK serializes a stateless direct request, validates output and settl
   assert.equal(f.settlements.length, 1);
   const request = f.requests[0];
   assert.equal(request.url, "https://api.openai.com/v1/responses");
-  assert.equal(request.body.model, "gpt-5-mini");
+  assert.equal(request.body.model, "gpt-6.1-terra");
   assert.equal(request.body.store, false);
-  assert.deepEqual(request.body.reasoning, { effort: "minimal" });
+  assert.deepEqual(request.body.reasoning, { effort: "low" });
   for (const field of ["conversation", "previous_response_id", "background", "metadata", "tools", "user"]) {
     assert.ok(request.body[field] === undefined, field);
   }
-  assert.equal(spendModelId(f.base.provider, f.base.modelId), "openai/gpt-5-mini");
+  assert.equal(spendModelId(f.base.provider, f.base.modelId), "openai/gpt-6.1-terra");
   assert.equal(result.usage.outputTokens, 8);
 });
 test("PDF bytes go inline with a generic filename; no Files API or storage is used", async () => {

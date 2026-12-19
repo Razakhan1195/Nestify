@@ -3,8 +3,8 @@ import type { LanguageModelMiddleware } from "ai";
 
 /** Assigned by server entry points after checking that no saved/Gmail context is loaded. */
 export type AiInputSource = "protected" | "independent";
-export const DIRECT_OPENAI_MODEL = "gpt-5-mini";
-export const DIRECT_OPENAI_BILLING_MODEL = "openai/gpt-5-mini";
+export const DIRECT_OPENAI_MODEL = "gpt-6.1-terra";
+export const DIRECT_OPENAI_BILLING_MODEL = "openai/gpt-6.1-terra";
 
 type DirectConfig = { REZLEE_OPENAI_DIRECT_ENABLED?: string; REZLEE_OPENAI_API_KEY?: string };
 
@@ -41,7 +41,7 @@ export function independentAiMiddleware(): LanguageModelMiddleware {
         }) };
       });
       return { ...params, prompt, providerOptions: {
-        openai: { store: false, reasoningEffort: "minimal", strictJsonSchema: true },
+        openai: { store: false, reasoningEffort: "low", strictJsonSchema: true },
       } };
     },
   };
