@@ -12,7 +12,7 @@ export async function readWarrantyClaim(sources: (ClaimSource & { file?: AiFileP
     if (source.file) content.push({type:"file",...source.file});
   }
   const { output } = await generateText({
-    model: budgetedModel(sources.some(s => s.file) ? AI_MODELS.vision : AI_MODELS.text, "document"),
+    model: budgetedModel(AI_MODELS.vision, "document"),
     system: WARRANTY_CLAIM_INSTRUCTION,
     messages: [{role:"user",content}],
     output: Output.object({schema:claimEvidenceSchema}),
