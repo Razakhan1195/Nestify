@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {evidenceDefaults} from "../apps/mobile/src/lib/statement-evidence";
 import {statementEvidenceSuggestions,fillEmptyStatementFields} from "../apps/mobile/src/lib/statement-suggestions";
-import {statementEvidenceExtractionSchema} from "../src/lib/ai/statement-evidence";
+import {statementEvidenceExtractionSchema,savedStatementEvidenceSchema} from "../src/lib/ai/statement-evidence";
 import {runStatementRead,publicReadAttempt,type ReadWork} from "../src/lib/ai/statement-read-work";
 const period={periodStart:"2026-07-01",periodEnd:"2026-07-31"};
 function raw(){
@@ -22,7 +22,7 @@ test("schema and mapping keep printed balances distinct and retain quoted eviden
 test("an unprinted field can be null or omitted without discarding a cited balance", () => {
  const source = raw();
  const sparseFields = { amountDue: source.fields.amountDue, usage: null };
- const parsed = statementEvidenceExtractionSchema.parse({...source, fields: sparseFields});
+ const parsed = savedStatementEvidenceSchema.parse({...source, fields: sparseFields});
  const result = statementEvidenceSuggestions(parsed, period);
  assert.equal(result.fields.amountDue, "213");
  assert.equal(result.quotes.amountDue, "Amount due $213.00");

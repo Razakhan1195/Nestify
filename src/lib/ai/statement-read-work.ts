@@ -7,20 +7,27 @@ export type ReadWork={
  current():Promise<boolean>;
  extract(file:AiFilePart):Promise<unknown>;
  complete(result:StatementSuggestions):Promise<void>;
- fail():Promise<void>;
+ fail(stage?:string):Promise<void>;
  period:{periodStart:string|null;periodEnd:string|null};
 };
 export async function runStatementRead(work:ReadWork){
  if(!await work.claim())return;
+ let stage="original";
  try{
   const file=await work.original();
-  if(!await work.current()||!await work.reserve())throw Error("Unavailable");
-  const raw=await work.extract(file);
+  stage="check_original";
   if(!await work.current())throw Error("Statement changed");
+  stage="allowance";
+  if(!await work.reserve())throw Error("Unavailable");
+  stage="extraction";
+  const raw=await work.extract(file);
+  stage="recheck_original";
+  if(!await work.current())throw Error("Statement changed");
+  stage="save_result";
   await work.complete(statementEvidenceSuggestions(raw,work.period));
  }catch{
   // No automatic retry: the model may have processed a timed-out request.
-  await work.fail();
+  await work.fail(stage);
  }
 }
 

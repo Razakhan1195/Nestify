@@ -54,7 +54,8 @@ export async function performStatementRead(ctx:Context,admin:SupabaseClient,id:s
    const saved=await admin.from("statement_read_attempts").update({status:"complete",result,finished_at:new Date().toISOString()}).eq("id",job.id).eq("user_id",ctx.userId).eq("status","running");
    if(saved.error)throw Error("Result save failed");
   },
-  async fail(){
+  async fail(stage){
+   console.warn("[statement-reader] read incomplete", {stage});
    await releaseAllowance?.().catch(()=>console.warn("[statement-reader] allowance recovery needed"));
    const saved=await admin.from("statement_read_attempts").update({status:"failed",result:null,finished_at:new Date().toISOString()}).eq("id",job.id).eq("user_id",ctx.userId).in("status",["queued","running"]);
    if(saved.error)console.warn("[statement-reader] result persistence unavailable");

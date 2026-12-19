@@ -1,6 +1,6 @@
 import type { AiInputSource } from "./independent-input";
 import {budgetedModel, independentInputModel} from "@/lib/ai/spend";
-import {statementEvidenceExtractionSchema,STATEMENT_EVIDENCE_INSTRUCTION,ENERGY_EVIDENCE_INSTRUCTION} from "./statement-evidence";
+import {savedStatementEvidenceSchema,STATEMENT_EVIDENCE_INSTRUCTION,ENERGY_EVIDENCE_INSTRUCTION} from "./statement-evidence";
 import { receiptExtractionSchema, RECEIPT_INSTRUCTION } from "./receipt";
 import { generateText, Output, NoObjectGeneratedError } from "ai";
 import { gateway } from "@ai-sdk/gateway";
@@ -430,5 +430,5 @@ export function extractReceipt(file: AiFilePart, source: AiInputSource = "protec
 }
 
 export function extractStatementEvidence(file:AiFilePart){
- return extractFromFile(statementEvidenceExtractionSchema,STATEMENT_EVIDENCE_INSTRUCTION+"\n"+ENERGY_EVIDENCE_INSTRUCTION,file,{maxRetries:0,maxOutputTokens:5000});
+ return extractFromFile(savedStatementEvidenceSchema,STATEMENT_EVIDENCE_INSTRUCTION+"\n"+ENERGY_EVIDENCE_INSTRUCTION,file,{maxRetries:0,maxOutputTokens:5000});
 }
