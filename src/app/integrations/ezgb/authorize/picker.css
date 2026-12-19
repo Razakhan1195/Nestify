@@ -1,0 +1,45 @@
+.rz-utility {
+  min-height: 100vh; background: #f6f5ef; color: #203e33;
+  padding: 0 20px 52px; font-family: var(--font-geist-sans, Arial), Arial, sans-serif;
+}
+.rz-utility-shell { max-width: 720px; margin: 0 auto; }
+.rz-utility-brand { padding: 22px 0 17px; border-bottom: 1px solid #d5ddd1; margin-bottom: 28px; }
+.rz-utility h1 { margin: 0; font: 500 clamp(36px, 6vw, 52px)/1.09 Georgia, serif; letter-spacing: -.04em; }
+.rz-utility-intro { max-width: 56ch; margin: 12px 0 24px; color: #4c6257; line-height: 1.5; }
+.rz-directory { border: 1px solid #d7dfd5; background: #fff; border-radius: 20px; padding: clamp(16px, 3.5vw, 28px); }
+.rz-utility-search label { display: block; margin-bottom: 7px; font-weight: 650; font-size: 15px; }
+.rz-utility-field { display: flex; align-items: center; gap: 10px; padding-left: 12px; border: 1px solid #9caea0; border-radius: 11px; color: #416355; }
+.rz-utility-field:focus-within { outline: 2px solid #25624f; outline-offset: 2px; }
+.rz-utility-field input { min-width: 0; flex: 1; padding: 12px 8px 12px 0; font-size: 16px; background: transparent; color: #203e33; outline: none; }
+.rz-utility-field input::-webkit-search-cancel-button { display: none; }
+.rz-utility-field button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.rz-utility-status, .rz-utility-empty { padding: 12px 0; line-height: 1.5; }
+.rz-utility-status button, .rz-utility-empty button { text-decoration: underline; color: #215c47; cursor: pointer; }
+.rz-utility-empty p { color: #53665c; margin: 5px 0 8px; }
+.rz-utility-help { padding: 16px 0; font-size: 14px; }
+.rz-utility-help summary { cursor: pointer; font-weight: 600; }
+.rz-utility-help p { margin-top: 8px; max-width: 66ch; color: #4c6257; line-height: 1.5; }
+
+/* Keep EZGB's account-specific links and real forms, including any new provider. */
+.rz-directory #cmdButton { text-align: left; }
+.rz-directory #cmdButton > div:first-child:not(.container) { margin: 12px 0 16px; font-size: 13px; color: #506558; line-height: 1.5; }
+.rz-directory #cmdButton a { text-decoration: underline; color: #215c47; text-underline-offset: 2px; }
+.rz-directory #cmdButton > h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rz-directory #cmdButton .container { width: 100%; max-width: none; margin: 0 !important; padding: 0; }
+.rz-directory #cmdButton .row { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; height: auto; margin: 0; }
+.rz-directory #cmdButton .utilitySelector { position: relative; display: block; width: auto; min-width: 0; padding: 0; }
+.rz-directory #cmdButton .utilitySelector[data-rezlee-hidden], .rz-directory #cmdButton .utilitySelector:empty { display: none !important; }
+.rz-directory #cmdButton .utilitySelector > form { height: 100%; margin: 0; }
+.rz-directory #cmdButton .utilitySelector .border { box-sizing: border-box; width: 100% !important; height: 100% !important; border: 1px solid #d8e1d8 !important; border-radius: 12px; box-shadow: none; background: #fbfcf8; }
+.rz-directory #cmdButton .utilitySelector[role="button"] { border-radius: 12px; cursor: pointer; }
+.rz-directory #cmdButton .utilitySelector[role="button"]:is(:hover,:focus-visible) .border { border-color: #5d8970 !important; background: #f1f6ed; }
+.rz-directory #cmdButton .utilitySelector[role="button"]:focus-visible { outline: 2px solid #225d48; outline-offset: 2px; }
+.rz-directory #cmdButton center { display: grid; grid-template-columns: 42px minmax(0,1fr) 10px; align-items: center; gap: 10px; height: 100% !important; min-height: 66px; padding: 9px 12px; text-align: left; }
+.rz-directory #cmdButton center::after { content: ""; grid-area: 1/3; width: 7px; height: 7px; border-right: 1.5px solid #61816c; border-top: 1.5px solid #61816c; transform: rotate(45deg); }
+.rz-directory #cmdButton .h4 { grid-area: 1/2; margin: 0; padding: 0 !important; color: #244437; background: transparent; font: 600 15px/1.3 Arial,sans-serif; white-space: normal; overflow-wrap: anywhere; }
+.rz-directory #cmdButton .utilitySelector img { grid-area: 1/1; width: 42px; height: 34px !important; padding: 0 !important; object-fit: contain; animation: none; }
+@media (max-width: 600px) {
+  .rz-utility { padding-inline: 14px; }
+  .rz-utility-brand { margin-bottom: 22px; }
+  .rz-directory #cmdButton .row { grid-template-columns: minmax(0,1fr); }
+}

@@ -21,7 +21,7 @@ test("old production and preview entry links move to the registered callback hos
   };
   const output=join(directory,"test.cjs");
   await build({stdin:{contents:'export {default as authorize} from '+JSON.stringify(resolve("src/app/integrations/ezgb/authorize/page.tsx"))+';export{state}from"fixture";',resolveDir:process.cwd(),loader:"tsx"},
-   outfile:output,bundle:true,platform:"node",format:"cjs",jsx:"automatic",
+   loader:{".css":"empty"},outfile:output,bundle:true,platform:"node",format:"cjs",jsx:"automatic",
    plugins:[{name:"hosted-entry-boundaries",setup(b){
     b.onResolve({filter:/.*/},a=>stubs[a.path]?{path:a.path,namespace:"fixture"}:undefined);
     b.onLoad({filter:/.*/,namespace:"fixture"},a=>({contents:stubs[a.path],loader:"js"}));
