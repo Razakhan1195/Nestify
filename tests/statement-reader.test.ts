@@ -19,6 +19,16 @@ test("schema and mapping keep printed balances distinct and retain quoted eviden
  assert.equal(result.fields.previousBalance,"100");assert.equal(result.fields.amountDue,"213");
  assert.equal(result.fields.credits,"");assert.equal(result.quotes.usage,"Total usage: 310 kWh");
 });
+test("an unprinted field can be null or omitted without discarding a cited balance", () => {
+ const source = raw();
+ const sparseFields = { amountDue: source.fields.amountDue, usage: null };
+ const parsed = statementEvidenceExtractionSchema.parse({...source, fields: sparseFields});
+ const result = statementEvidenceSuggestions(parsed, period);
+ assert.equal(result.fields.amountDue, "213");
+ assert.equal(result.quotes.amountDue, "Amount due $213.00");
+ assert.equal(result.fields.usage, "");
+ assert.equal(result.fields.tax, "");
+});
 test("multiple statements, mismatched periods and absent evidence never silently prefill",()=>{
  for(const patch of [{documentKind:"multiple"},{periodStart:"2026-08-01"}]){
   const result=statementEvidenceSuggestions({...raw(),...patch},period);
