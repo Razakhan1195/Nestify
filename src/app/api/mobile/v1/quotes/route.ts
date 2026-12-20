@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import {after} from "next/server";
 import {z} from "zod";
 import {authenticateMobileRequest} from "@/lib/supabase/mobile";
@@ -69,7 +70,7 @@ async function readQuote(ctx:Ctx,id:string,requestId:string,sourceVersion:string
   await ctx.supabase.rpc("finish_rezlee_quote",{p_document:id,p_request:requestId,p_result:null});
  }
 }
-export async function POST(request:Request){
+async function monitoredHandler(request:Request){
  const ctx=await context(request);if("response" in ctx)return ctx.response;
  const parsed=quoteMutationSchema.safeParse(await readBoundedJson(request,65000).catch(()=>null));
  if(!parsed.success)return reply({error:parsed.error.issues[0]?.message??"Check the quote details."},400);
@@ -85,3 +86,5 @@ export async function POST(request:Request){
  const row=result.data.review;
  return reply({review:Object.fromEntries(columns.split(",").map(k=>[k,row[k]])),replayed:result.data.replayed});
 }
+
+export const POST = monitorJourney("AI quote", monitoredHandler);

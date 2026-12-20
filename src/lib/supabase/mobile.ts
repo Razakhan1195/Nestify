@@ -1,3 +1,4 @@
+import { verifiedJourneyAccount } from "@/lib/ops/journey-context";
 import { mobileReadBudgetFetch } from "@/lib/supabase/mobile-read-budget";
 import { rememberMobileReadContext } from "@/lib/supabase/mobile-read-context";
 import { effectiveBillTable } from "@/lib/product/bill-records";
@@ -124,6 +125,7 @@ export async function authenticateMobileRequest(
     if (active.error) return { error: { status: 503, message: "Account access could not be checked." } };
     if (!active.data) return { error: { status: 423, message: "Your account is being deleted. Open deletion status to check progress." } };
   }
+  verifiedJourneyAccount(user.id);
   if (process.env.REZLEE_MEMBERSHIPS_ENABLED === "true" && proFeatureForRequest(new URL(request.url).pathname, request.method)) {
     const {requirePro,MembershipRequired}=await import("@/lib/membership/server");
     try { await requirePro(user.id); } catch (e) { return { error: { status: e instanceof MembershipRequired ? 402 : 503, message: e instanceof MembershipRequired ? e.message : "Membership could not be checked. Try again." } }; }

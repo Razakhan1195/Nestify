@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import {isProviderCreditExhausted,AI_CREDIT_MESSAGE} from "@/lib/ai/service-failure";
 import { privateGatewayModelId } from "@/lib/ai/privacy-policy";
 import { withAiAllowance } from "@/lib/ai/allowance-result";
@@ -85,7 +86,7 @@ async function getHome(
 
   return { home: (data ?? null) as CurrentHome | null, error };
 }
-export async function POST(request: Request) {
+async function monitoredHandler(request: Request) {
   const auth = await authenticateMobileRequest(request);
   if (auth.error) {
     return Response.json({ error: auth.error.message }, { status: auth.error.status });
@@ -196,3 +197,5 @@ export async function POST(request: Request) {
   }
   }, () => console.error("[mobile-assistant] allowance-recovery-failed"));
 }
+
+export const POST = monitorJourney("AI assistant", monitoredHandler);

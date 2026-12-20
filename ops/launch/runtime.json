@@ -1,0 +1,52 @@
+{
+  "metrics": {
+    "requests": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count"
+    },
+    "errors": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count",
+      "filter": "httpStatus >= 500"
+    },
+    "p95": {
+      "metric": "vercel.function_invocation.function_duration_ms",
+      "aggregation": "p95"
+    },
+    "p99": {
+      "metric": "vercel.function_invocation.function_duration_ms",
+      "aggregation": "p99"
+    },
+    "health_ok": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count",
+      "filter": "requestPath:\"/api/ops/health\" AND httpStatus:200"
+    },
+    "health_bad": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count",
+      "filter": "requestPath:\"/api/ops/health\" AND httpStatus >= 400"
+    },
+    "deletion_ticks": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count",
+      "filter": "requestPath:\"/api/account-deletion/worker\" AND httpStatus >= 200 AND httpStatus < 300"
+    },
+    "deck_ticks": {
+      "metric": "vercel.function_invocation.count",
+      "aggregation": "count",
+      "filter": "requestPath:\"/api/deck/recover-imports\" AND httpStatus >= 200 AND httpStatus < 300"
+    }
+  },
+  "filter": "environment:production AND requestHostname:\"rezlee.com\"",
+  "outputs": [
+    "requests",
+    "errors",
+    "p95",
+    "p99",
+    "health_ok",
+    "health_bad",
+    "deletion_ticks",
+    "deck_ticks"
+  ]
+}

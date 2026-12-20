@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import { ezgbJobCancelled } from "@/lib/ezgb/job-cancellation";
 import { connectionAttempt, publicEzgbConnection, verifyEzgbConnectionIntent } from "@/lib/ezgb/connection-attempt";
 import {ezgbBillsAvailable} from "../../../../../../../apps/mobile/src/lib/ezgb-progress";
@@ -96,7 +97,7 @@ export async function GET(request: Request) {
   return NextResponse.json(responseForJob(job));
 }
 
-export async function POST(request: Request) {
+async function monitoredHandler(request: Request) {
   const context = await ownerContext(request);
   if ("response" in context) return context.response;
   let body: { expectedUserIdentifier?: unknown; connectionIntent?: unknown; retryJobId?: unknown; cancelJobId?: unknown };
@@ -177,3 +178,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = monitorJourney("Green Button sync", monitoredHandler);

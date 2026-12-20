@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import { createEzgbClient } from "@/lib/ezgb/client";
 import { canonicalEzgbUtility, issueEzgbConnectionIntent } from "@/lib/ezgb/connection-attempt";
 import { NextResponse } from "next/server";
@@ -9,7 +10,7 @@ import { authenticateMobileRequest } from "@/lib/supabase/mobile";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+async function monitoredHandler(request: Request) {
   const auth = await authenticateMobileRequest(request);
   if (auth.error) {
     return NextResponse.json(
@@ -66,3 +67,5 @@ export async function GET(request: Request) {
     errorUrl: `${baseUrl}/integrations/ezgb/error`,
   });
 }
+
+export const GET = monitorJourney("Green Button authorization", monitoredHandler);

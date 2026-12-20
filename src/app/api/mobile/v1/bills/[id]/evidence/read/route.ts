@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import {after} from "next/server";
 import {authenticateMobileRequest} from "@/lib/supabase/mobile";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -24,7 +25,7 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
  if(result.error)return respond({enabled:false,attempt:null});
  return respond({enabled:statementReaderEnabled(),attempt:publicReadAttempt(result.data,source.basis)});
 }
-export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
+async function monitoredHandler(request:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params,state=await context(request,id);if("response" in state)return state.response;
  if(!statementReaderEnabled())return respond({error:"Statement reading is unavailable here. You can enter the details manually."},503);
  const reader=request.body?.getReader();let text="",size=0;
@@ -45,3 +46,5 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  after(async()=>{try{await performStatementRead(ctx,admin,id,{id:inserted.data.id,documentId:source.documentId!,basis:source.basis,period:source.period});}catch{console.warn("[statement-reader] background work interrupted");}});
  return respond({enabled:true,attempt:{status:"queued",result:null}},202);
 }
+
+export const POST = monitorJourney("AI statement read", monitoredHandler);

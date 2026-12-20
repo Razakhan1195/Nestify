@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import {omitRepairSerials} from "@/lib/ai/repair-photo";
 import {independentInputModel} from "@/lib/ai/spend";
 import {generateText,Output} from "ai";
@@ -10,7 +11,7 @@ import {readMobileMultipart,mobileUploadFile,UploadError} from "@/lib/uploads/mo
 export const maxDuration=45;
 export const dynamic="force-dynamic";
 const schema=z.object({observation:z.string().max(650),equipment:z.string().max(180),uncertainty:z.string().max(250),possibleHazard:z.boolean()}).strict();
-export async function POST(request:Request){
+async function monitoredHandler(request:Request){
  const auth=await authenticateMobileRequest(request);if(auth.error)return Response.json({error:auth.error.message},{status:auth.error.status});
  const access=await resolveAccessibleHome(auth.supabase,auth.user.id);
  if(access.error||!access.data||access.data.role!=="owner")return Response.json({error:"Reopen repair help in your household."},{status:403});
@@ -26,3 +27,5 @@ export async function POST(request:Request){
  return Response.json({data:omitRepairSerials(schema.parse(output))},{headers:{"Cache-Control":"private, no-store"}});
  }catch{return Response.json({error:"Could not read this photo. Your description is kept; continue with text or try a clearer photo."},{status:502});}
 }
+
+export const POST = monitorJourney("AI repair photo", monitoredHandler);

@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import { NextResponse } from "next/server";
 import { DeckCatalogueError } from "@/lib/deck/gta-launch";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status"), intentId: z.string().uuid() }).strict(),
 ]);
 function json(body: unknown, status = 200) { return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store, private", "Pragma": "no-cache" } }); }
-export async function POST(request: Request) {
+async function monitoredHandler(request: Request) {
   const auth = await authenticateMobileRequest(request);
   if (auth.error) return json({ error: auth.error.message }, auth.error.status);
   if (!anyHostedEnabled()) return json({ error: "Secure sign-in is not available right now." }, 503);
@@ -35,3 +36,5 @@ export async function POST(request: Request) {
   try { await advanceHostedAuth(input.intentId, input.credentialId); return json(await hostedAuthStatus(auth.user.id, input.intentId), 202); }
   catch { scheduleHostedRecovery(input.intentId); return json({ intentId: input.intentId, status: "pending", providerId: null }, 202); }
 }
+
+export const POST = monitorJourney("Deck hosted auth", monitoredHandler);

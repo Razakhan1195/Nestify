@@ -6,7 +6,8 @@ export const maxDuration = 30;
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "no-store" };
   if (process.env.REZLEE_MONITOR_ENABLED !== "true") return Response.json({ error: "Unavailable" }, { status: 404, headers });
-  if (!monitorAuthorized(request.headers.get("authorization"), process.env.REZLEE_MONITOR_TOKEN))
+  if (!monitorAuthorized(request.headers.get("authorization"), process.env.REZLEE_MONITOR_TOKEN) &&
+      !monitorAuthorized(request.headers.get("authorization"), process.env.REZLEE_LAUNCH_CHECK_TOKEN))
     return Response.json({ error: "Unauthorized" }, { status: 401, headers });
   try {
     const signals = await serviceHealth(createAdminClient());

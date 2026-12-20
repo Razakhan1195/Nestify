@@ -1,3 +1,4 @@
+import { monitorJourney } from "@/lib/ops/journey";
 import { scanMobileUpload } from "@/lib/ai/mobile-scan";
 import {
   classifyDocument,
@@ -14,7 +15,7 @@ import { authenticateMobileRequest } from "@/lib/supabase/mobile";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+async function monitoredHandler(request: Request) {
   const auth = await authenticateMobileRequest(request);
   if (auth.error) {
     return Response.json({ error: auth.error.message }, { status: auth.error.status });
@@ -42,3 +43,5 @@ export async function GET(request: Request) {
  if (auth.error) return Response.json({ error: auth.error.message }, { status: auth.error.status });
  return Response.json({ receiptExtraction: process.env.REZLEE_AI_DISABLED !== "true", statementExtraction: statementReadingEnabled() }, { headers: { "Cache-Control": "no-store" } });
 }
+
+export const POST = monitorJourney("AI scan", monitoredHandler);
