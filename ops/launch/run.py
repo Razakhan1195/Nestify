@@ -27,8 +27,8 @@ def publish(config,at,html,events):
     q='select public.rezlee_monitor_publish('+encoded(at)+'::timestamptz,'+encoded(html)+','+encoded(json.dumps(events))+'::jsonb);'
     with tempfile.NamedTemporaryFile(mode='w',suffix='.sql') as f:
         f.write(q); f.flush()
-        subprocess.run([config['supabase'],'db','query','--remote='+config['project_ref'],'--yes','--file',f.name],
-                       capture_output=True,check=True,timeout=40)
+        subprocess.run([config['supabase'],'db','query','--remote='+config['project_ref'],'--yes','--output-format','json','--file',f.name],
+                       cwd=config['vercel_workdir'],stdin=subprocess.DEVNULL,capture_output=True,check=True,timeout=60)
 
 
 def run(config,state_dir,publish_report=False):
