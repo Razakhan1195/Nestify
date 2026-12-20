@@ -29,3 +29,8 @@ The external reporter runs `python3 ops/launch/run.py --config <private-config.j
 The independent scheduler invokes the health and mail routes with a scoped secret. A missing report for 40 minutes raises a collector-coverage incident. Scheduled provider, queue and AI budget checks continue independently of the report host. A simultaneous failure of the scheduler, deployment or notification provider requires an outside availability check.
 
 To roll back web instrumentation, restore the previously verified Vercel deployment. Pause only the two launch-specific scheduler entries and the report sampler if retiring monitoring. Existing backup, provider, and account-deletion jobs have separate owners and schedules.
+
+## Hosted founder overview
+The default operator route is /admin/launch. Identity-bearing views require operator authorization and a successful access audit. The launch cohort starts December 19, 2026 in Toronto. Set REZLEE_LAUNCH_DATE to change it. Imported store totals keep the original reporting day. Missing or partial dates remain visible in Growth.
+
+The production report runs on Vercel at /api/launch_sample. Apply hosted-schedule.sql to the existing Vault-authenticated Supabase cron setup. The previous publish job must stop once the hosted sampler is active. Preserve its previous checks and incident history when switching. observer_inputs.py forwards only Vercel metrics and backup evidence from the existing observer. If a project-scoped REZLEE_METRICS_TOKEN is configured, the collector queries Vercel directly. Expired external observations become unavailable. Sentry needs its own authorized reporting access.

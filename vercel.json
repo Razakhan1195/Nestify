@@ -23,5 +23,11 @@
   ],
   "regions": [
     "yul1"
-  ]
+  ],
+  "functions": {
+    "api/launch_sample.py": {
+      "maxDuration": 60,
+      "includeFiles": "ops/launch/**"
+    }
+  }
 }
