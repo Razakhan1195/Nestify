@@ -6,6 +6,7 @@ export async function GET(request:Request) {
   const headers={"Cache-Control":"private, no-store"};
   const header=request.headers.get("authorization");
   if(!monitorAuthorized(header,process.env.CRON_SECRET) && !monitorAuthorized(header,process.env.REZLEE_LAUNCH_CHECK_TOKEN)) return new Response("Unauthorized",{status:401,headers});
+  if(new URL(request.url).searchParams.get("receipts")==="1") return Response.json({receipts:await (await import("@/lib/ops/alert-receipts")).alertReceipts()},{headers});
   const key=process.env.RESEND_API_KEY, from=process.env.RESEND_FROM_EMAIL;
   if(!key||!from) return new Response("Email configuration unavailable",{status:503,headers});
   const db=createAdminClient();
