@@ -9,6 +9,8 @@ function fixture({platform="ios",nativeFails=false,urlFails=false,user="qa",chan
  const requireMock=name=>{
   if(name==="react-native")return {Platform:{OS:platform},Linking:{openURL:async url=>{calls.push(url);if(urlFails)throw Error("store unavailable");}}};
   if(name==="expo-constants")return {__esModule:true,default:{appOwnership:"standalone"}};
+  // Management never reads products or writes checkout diagnostics.
+  if(name==="expo-file-system"||name==="./store-trial-policy")return {};
   if(name==="./supabase")return {supabase:{auth:{getSession:async()=>({data:{session:{user:{id:current}}}})}}};
   if(name==="./store-product-policy")return {eligibleStorePlan:()=>true};
   if(name==="react-native-purchases")return {__esModule:true,default:purchases};
