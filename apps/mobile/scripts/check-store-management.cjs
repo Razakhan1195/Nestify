@@ -5,7 +5,7 @@ const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.Comm
 function fixture({platform="ios",nativeFails=false,urlFails=false,user="qa",changeDuringNative=false}={}){
  const calls=[];let current=user;
  const purchases={configure:()=>calls.push("configure"),showManageSubscriptions:async()=>{calls.push("native");if(changeDuringNative)current="other";if(nativeFails)throw Error("native unavailable");}};
- const module={exports:{}};
+ const mockModule={exports:{}};
  const requireMock=name=>{
   if(name==="react-native")return {Platform:{OS:platform},Linking:{openURL:async url=>{calls.push(url);if(urlFails)throw Error("store unavailable");}}};
   if(name==="expo-constants")return {__esModule:true,default:{appOwnership:"standalone"}};
@@ -14,8 +14,8 @@ function fixture({platform="ios",nativeFails=false,urlFails=false,user="qa",chan
   if(name==="react-native-purchases")return {__esModule:true,default:purchases};
   throw Error("Unexpected import "+name);
  };
- vm.runInNewContext(code,{require:requireMock,module,exports:module.exports,process:{env:{EXPO_PUBLIC_REVENUECAT_IOS_KEY:"test-public-key",EXPO_PUBLIC_REVENUECAT_ANDROID_KEY:"test-public-key"}}});
- return {calls,manage:module.exports.managePlans};
+ vm.runInNewContext(code,{require:requireMock,module:mockModule,exports:mockModule.exports,process:{env:{EXPO_PUBLIC_REVENUECAT_IOS_KEY:"test-public-key",EXPO_PUBLIC_REVENUECAT_ANDROID_KEY:"test-public-key"}}});
+ return {calls,manage:mockModule.exports.managePlans};
 }
 (async()=>{
  let f=fixture();await f.manage("qa");assert.deepEqual(f.calls,["configure","native"]);

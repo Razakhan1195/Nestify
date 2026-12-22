@@ -6,8 +6,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // These Node-only QA runners intentionally use the CommonJS module format.
-    files: ["scripts/qa/*.cjs"],
+    // These Node scripts and Expo plugins intentionally use the CommonJS module format.
+    files: ["scripts/qa/*.cjs", "apps/mobile/scripts/*.cjs", "apps/mobile/plugins/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   // Override default ignores of eslint-config-next.
