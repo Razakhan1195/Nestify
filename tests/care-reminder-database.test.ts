@@ -31,6 +31,22 @@ test("reminder save is atomic, owner-scoped, replay-safe and preserves twice-yea
  await db.exec(`set request.jwt.claim.sub='${b}'`);await assert.rejects(save('foreign-save'));assert.equal((await db.query('select * from care_plan_receipts')).rows.length,0);
  await db.exec(`set request.jwt.claim.sub='${a}'`);await assert.rejects(save('invalid-date',{...input,due_date:'2026-02-31'}));assert.equal((await db.query("select * from care_plan_receipts where request_id='invalid-date'")).rows.length,0);
  await assert.rejects(save('invalid-repeat',{...input,recurrence:'sometimes'}));
+ const today = (await db.query<{day:string}>("select current_date::text as day")).rows[0].day;
+ for (const [recurrence, days] of [["daily", 1], ["weekly", 7], ["biweekly", 14]] as const) {
+  const values = { ...input, title: "Repeat " + recurrence, due_date: today, recurrence };
+  const saved = await save("repeat-" + recurrence, values);
+  assert.ok(saved.ok && saved.id);
+  assert.deepEqual(await save("repeat-" + recurrence, values), saved);
+  const completed = (await db.query<{value:{next_task_id:string;next_date:string}}>(
+   "select complete_rezlee_task($1) as value", [saved.id]
+  )).rows[0].value;
+  const expected = (await db.query<{day:string}>("select (current_date + $1::int)::text as day", [days])).rows[0].day;
+  assert.equal(completed.next_date, expected);
+  const next = await db.query<{recurrence:string;day:string}>(
+   "select recurrence, due_date::text as day from maintenance_tasks where id=$1 and status='open'", [completed.next_task_id]
+  );
+  assert.deepEqual(next.rows, [{ recurrence, day: expected }]);
+ }
  for(const cadence of ['biannual','semiannual']){
   const task=(await db.query<{id:string}>(`insert into maintenance_tasks(user_id,home_id,title,recurrence,due_date,status)values('${a}','${ha}','Cadence check','${cadence}',current_date,'open')returning id`)).rows[0];
   const completed=(await db.query<{value:{next_date:string;next_task_id:string}}>(`select complete_rezlee_task('${task.id}') as value`)).rows[0].value;
