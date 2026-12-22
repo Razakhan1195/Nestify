@@ -12,7 +12,7 @@ module.exports = ({ config }) => {
   // Keep the native target name stable between local credential discovery and cloud prebuild.
   const ios = environment === 'staging' ? { ...config.ios, infoPlist: { ...config.ios?.infoPlist, CFBundleDisplayName: 'Rezlee Beta' } } : config.ios;
   return { ...config, android, ios, name: config.name,
-    plugins: [...(config.plugins || []), "./plugins/with-private-crash-reporting.cjs", ["@sentry/react-native/expo", { useNativeInit: true, disableAutoUpload: !crash.enabled,
+    plugins: [...(config.plugins || []), ...(environment ? ["./plugins/with-store-attribution.cjs"] : []), "./plugins/with-private-crash-reporting.cjs", ["@sentry/react-native/expo", { useNativeInit: true, disableAutoUpload: !crash.enabled,
       ...(process.env.SENTRY_ORG ? { organization: process.env.SENTRY_ORG } : {}),
       ...(process.env.SENTRY_PROJECT ? { project: process.env.SENTRY_PROJECT } : {}),
       options: { ...crash, sendDefaultPii: false, maxBreadcrumbs: 0, enableAutoSessionTracking: false, enableNativeAppStartTracking: false, enableAutoPerformanceTracing: false, enableAppHangTracking: false, tracesSampleRate: 0, replaysSessionSampleRate: 0, replaysOnErrorSampleRate: 0, attachScreenshot: false, attachViewHierarchy: false, enableLogs: false } }]],

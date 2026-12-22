@@ -6,7 +6,7 @@ test("invitation expiry, identity, repeat acceptance, revocation and household c
  const db=new PGlite();const a="11111111-1111-4111-8111-111111111111",b="22222222-2222-4222-8222-222222222222",c="33333333-3333-4333-8333-333333333333",ha="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
  try {
   await db.exec(`create role anon; create role authenticated; create role authenticator; create role service_role bypassrls;
-   create schema auth; create schema storage; create table auth.users(id uuid primary key,email text);
+   create schema auth; create schema storage; create table auth.users(id uuid primary key,email text, created_at timestamptz default now());
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('request.jwt.claim.email',true))$$;
    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);

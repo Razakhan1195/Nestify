@@ -22,6 +22,9 @@ import { safeBack } from "@/lib/navigation";
 const categories = ["HVAC", "Plumbing", "Electrical", "Exterior", "Safety", "Appliance", "General"] as const;
 const recurrenceOptions = [
   { value: "", label: "One-time" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every two weeks" },
   { value: "monthly", label: "Monthly" },
   { value: "quarterly", label: "Quarterly" },
   { value: "biannual", label: "Twice a year" },

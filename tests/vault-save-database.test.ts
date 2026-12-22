@@ -14,7 +14,7 @@ test("Vault save receipts atomically replay, protect owners and concurrent edits
  const row=async(id:string)=>(await db.query<{storage_path:string;updated_at:string;title:string}>("select storage_path,updated_at::text,title from public.documents where id=$1",[id])).rows[0];
  try{
   await db.exec(`create role anon;create role authenticated;create role authenticator; create role service_role bypassrls;
-   create schema auth;create schema storage;create table auth.users(id uuid primary key,email text);
+   create schema auth;create schema storage;create table auth.users(id uuid primary key,email text, created_at timestamptz default now());
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);

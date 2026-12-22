@@ -13,7 +13,7 @@ test("manual email journal protects households, replay, cancellation and atomic 
  const accept=async(n:number,rec:unknown=record,bill:unknown=null)=>(await db.query<{r:{status:string;documentId:string;billId:string|null}}>("select public.accept_rezlee_email_capture($1,$2,$3::jsonb,$4::jsonb) r",[key(n),ha,JSON.stringify(rec),JSON.stringify(bill)])).rows[0].r;
  try{
   await db.exec(`create role anon;create role authenticated;create role authenticator; create role service_role bypassrls;create schema auth;create schema storage;
-   create table auth.users(id uuid primary key,email text);
+   create table auth.users(id uuid primary key,email text, created_at timestamptz default now());
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;
