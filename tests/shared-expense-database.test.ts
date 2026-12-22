@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 async function database(){const db=new PGlite();
   await db.exec(`create role anon; create role authenticated; create role authenticator; create role service_role bypassrls;
-   create schema auth; create schema storage; create table auth.users(id uuid primary key,email text);
+   create schema auth; create schema storage; create table auth.users(id uuid primary key,email text, created_at timestamptz default now());
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);

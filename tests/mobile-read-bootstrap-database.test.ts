@@ -10,7 +10,7 @@ test('mobile read bootstrap retains owner/member isolation and rechecks membersh
  try {
   await db.exec(`create role anon;create role authenticated;create role authenticator;create role service_role bypassrls;
    create schema auth;create schema storage;
-   create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}',banned_until timestamptz,deleted_at timestamptz);
+   create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}',banned_until timestamptz,deleted_at timestamptz, created_at timestamptz default now());
    create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),not_after timestamptz);
    create table auth.identities(user_id uuid,provider text,identity_data jsonb);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;

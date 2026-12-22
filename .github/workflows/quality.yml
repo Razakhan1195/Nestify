@@ -18,5 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - name: Install mobile SDKs for integration tests
+        run: npm ci --prefix apps/mobile
       - run: npm test
       - run: npm run build

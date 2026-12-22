@@ -9,7 +9,7 @@ test("Apple account events isolate ownership, preserve household data, order rel
  const at=Math.floor(Date.now()/1000)-60;
  try{
   await db.exec(`create role anon;create role authenticated;create role authenticator; create role service_role bypassrls;
-   create schema auth;create schema storage;create table auth.users(id uuid primary key,email text);
+   create schema auth;create schema storage;create table auth.users(id uuid primary key,email text, created_at timestamptz default now());
    create table auth.identities(user_id uuid references auth.users(id) on delete cascade,provider text,identity_data jsonb);
    create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade,created_at timestamptz);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
