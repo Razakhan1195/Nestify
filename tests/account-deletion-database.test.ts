@@ -67,6 +67,7 @@ test("account deletion isolates tenants, freezes writes, survives retries and pr
   await assert.rejects(db.exec(`select public.begin_rezlee_account_deletion('${b}',gen_random_uuid(),'${hash}')`),/already requested/);
   await assert.rejects(db.exec(`select public.start_rezlee_account_operation('${b}')`),/unavailable/);
   await assert.rejects(db.exec(`insert into public.bills(user_id,home_id,name) values('${b}','${hb}','late webhook')`),/being deleted/);
+  await assert.rejects(db.exec(`insert into public.rezlee_play_signups_v1(user_id,campaign) values('${b}','ca_bills_android')`),/being deleted/);
   await assert.rejects(db.exec(`update public.notification_preferences set bills=true where user_id='${b}'`),/being deleted/);
   await assert.rejects(db.exec(`update public.quote_reviews set read_status='ready' where user_id='${b}'`),/being deleted/);
   await assert.rejects(db.exec(`update public.cleaning_routines set title='Late edit' where user_id='${b}'`),/being deleted/);
