@@ -12,6 +12,7 @@ import {
 
 import { cancelSocialSignIn, onSocialSignIn } from "./social-auth";
 import { observeSessionBootstrap } from "./session-bootstrap";
+import { recordStoreSignup } from "@/lib/store-attribution";
 import { supabase } from "@/lib/supabase";
 import { createEmailAuth, type EmailAuthResult } from "./email-auth";
 
@@ -36,6 +37,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRestoringSession, setIsRestoringSession] = useState(false);
+
+  const accountId = session?.user.id;
+  const createdAt = session?.user.created_at;
+  useEffect(() => {
+    if (accountId && createdAt && !isRestoringSession) {
+      void recordStoreSignup(accountId, createdAt).catch(() => {});
+    }
+  }, [accountId, createdAt, isRestoringSession]);
 
   useEffect(() => onSocialSignIn(setRecentSignIn), []);
 
