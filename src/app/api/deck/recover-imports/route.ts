@@ -7,7 +7,12 @@ export const dynamic="force-dynamic";
 function acceptRecovery() {
  if(process.env.REZLEE_DECK_TELECOM_ENABLED!=="true")return Response.json({checked:0});
  // Continue only work already requested by a customer. This does not queue recurring provider pulls.
- after(async()=>{try{await recoverHostedAuth();await recoverTelecomImports();}catch{console.error("[deck:telecom] pending work needs another recovery attempt");}});
+ after(async () => {
+   try { await recoverHostedAuth(); }
+   catch { console.error("[deck:hosted] Pending sign-ins need another recovery attempt"); }
+   try { await recoverTelecomImports(); }
+   catch { console.error("[deck:telecom] Pending imports need another recovery attempt"); }
+ });
  return Response.json({accepted:true},{status:202});
 }
 export async function POST(request:Request) {
