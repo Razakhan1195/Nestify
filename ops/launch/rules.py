@@ -15,11 +15,14 @@ def evaluate(snap):
     for key in ('runtime','routes','product','operations','connections','capacity','schedules','backup'):
         record('source_'+key,'Coverage',key.capitalize()+' collector unavailable. Check the linked CLI and its access.',source(key) is None)
     record('website','Critical','Public homepage check failed. Check the production alias and Vercel.',source('site') is None)
-    rule('heartbeat','Coverage','No successful backend health request in 15 minutes. Inspect the Sentry uptime check and its authorization.','runtime',lambda d:(d['health_ok'] or 0)<1)
+    runtime = source('runtime') or {}
+    health_message = ('Backend health checks returned errors. Inspect the response and stalled queues.'
+                      if runtime.get('health_bad') else 'No backend health requests observed in 15 minutes. Inspect the uptime check.')
+    rule('heartbeat','Coverage',health_message,'runtime',lambda d:(d['health_ok'] or 0)<1)
     rule('server_errors','Critical','Function errors exceed 5% with at least 3 failures and 20 requests in 15 minutes. Inspect deployment and affected routes.','runtime',lambda d:(d['requests'] or 0)>=20 and (d['errors'] or 0)>=3 and d['errors']/d['requests']>=.05)
     rule('latency','Warning','Function p95 exceeded 2 seconds across at least 20 requests. Check slow routes and database waits.','runtime',lambda d:(d['requests'] or 0)>=20 and (d['p95'] or 0)>2000)
     for k,label in [('deletion_ticks','deletion worker'),('deck_ticks','Deck recovery')]:
-        rule(k,'Warning',f'No successful {label} hit in 15 minutes on rezlee.com. Check the cron target and logs.','runtime',lambda d,k=k:(d[k] or 0)==0)
+        rule(k,'Warning',f'No production {label} request returned 2xx in 15 minutes. Check the cron target and logs.','runtime',lambda d,k=k:(d[k] or 0)==0)
     for k,label,min_hits in [('vault','Vault cleanup',18),('recalls','recall worker',1)]:
         rule('cron_'+k,'Warning',f'Low successful {label} traffic over 26 hours. Verify cron runs and results in Vercel.','schedules',lambda d,k=k,n=min_hits:(d[k] or 0)<n)
     for k,message in [('stale_reads','Statement read older than five minutes'),('stale_green','Green Button job past expiry'),('stale_deck','Deck job older than 20 minutes'),('gmail_stuck','Gmail discovery stalled'),('deletion_attention','Account deletion requires review'),('email_stale','Welcome email waiting over 30 minutes')]:

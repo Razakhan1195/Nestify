@@ -1,0 +1,15 @@
+--- a/src/lib/deck/hosted-bill-workflow.ts
++++ b/src/lib/deck/hosted-bill-workflow.ts
+@@ -1,10 +1,11 @@
+ import { BILL_AGENT, billAgentHistoryInput } from "./bill-agent";
+ import { assertWorkflowTask, workflowPhaseTask } from "./bill-workflow";
+ import { BELL_REGISTRY_ID } from "./hosted-auth-policy";
++import { canonicalRegistryId } from "./registry-identity";
+ import type { DeckV2TaskRun, DeckV2WorkflowRun } from "./v2-client";
+ 
+ export function useHostedBillWorkflow(registryId: string, capable: boolean, env = process.env) {
+-  return capable && registryId === BELL_REGISTRY_ID && env.REZLEE_DECK_BELL_HOSTED_WORKFLOW_ENABLED === "true";
++  return capable && canonicalRegistryId(registryId, env) === BELL_REGISTRY_ID && env.REZLEE_DECK_BELL_HOSTED_WORKFLOW_ENABLED === "true";
+ }
+ export function hostedWorkflowInput(sinceDate: string) {
+   const { since_bill_date } = billAgentHistoryInput({ account_number: "template", since_date: sinceDate });

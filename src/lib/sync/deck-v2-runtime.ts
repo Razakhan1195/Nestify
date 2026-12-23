@@ -881,7 +881,7 @@ async function disconnectDeckV2ProviderImpl(input: {
   }).eq("id", provider.id).eq("user_id", input.userId);
   if (stopped.error) throw Error("Could not stop this connection. Please try again.");
   try {
-    const runs = await admin.from("provider_sync_runs").select("deck_task_run_id").eq("provider_id", provider.id).eq("user_id", input.userId)
+    const runs = await admin.from("provider_sync_runs").select("id,deck_task_run_id").eq("provider_id", provider.id).eq("user_id", input.userId)
       .in("status", ["queued", "running", "requires_user_action"]).limit(21);
     if (runs.error || (runs.data?.length ?? 0) > 20) throw Error("Connection cleanup needs review.");
     const telecom = await admin.from("deck_telecom_imports").update({ status: "canceled", message: "Import stopped. Your saved bills are still available.", lease_token: null, lease_until: null, finished_at: new Date().toISOString() })
@@ -918,6 +918,17 @@ async function disconnectDeckV2ProviderImpl(input: {
       await deck.deleteCredential(credential.id, `rezlee-disconnect-${provider.id}-${credential.id}`);
     }
     if (!cleared) throw Error("Connection cleanup is still pending.");
+    // Close only receipts observed before cancellation, after vendor cleanup.
+    // A concurrent terminal update or a later connection must survive.
+    const receiptIds = (runs.data ?? []).map(row => row.id);
+    if (receiptIds.length) {
+      const closed = await admin.from("provider_sync_runs").update({
+        status: "canceled", finished_at: new Date().toISOString(), interaction: null,
+        message: "Import stopped. Your saved bills are still available.",
+      }).eq("provider_id", provider.id).eq("user_id", input.userId)
+        .in("id", receiptIds).in("status", ["queued", "running", "requires_user_action"]).is("finished_at", null);
+      if (closed.error) throw Error("Could not close disconnected import receipts.");
+    }
     const disconnected = await input.supabase.from("providers").update({
       deck_credential_id: null, deck_session_id: null, deck_connection_status: "disconnected",
       deck_connection_metadata: { ...metadata, disconnectPending: false, credentialId: null, sessionId: null, taskRunId: null },

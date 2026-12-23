@@ -2,35 +2,38 @@
   "metrics": {
     "requests": {
       "metric": "vercel.function_invocation.count",
-      "aggregation": "count"
+      "aggregation": "count",
+      "filter": "requestHostname:\"rezlee.com\""
     },
     "errors": {
       "metric": "vercel.function_invocation.count",
       "aggregation": "count",
-      "filter": "httpStatus >= 500"
+      "filter": "requestHostname:\"rezlee.com\" AND httpStatus >= 500"
     },
     "p95": {
       "metric": "vercel.function_invocation.function_duration_ms",
-      "aggregation": "p95"
+      "aggregation": "p95",
+      "filter": "requestHostname:\"rezlee.com\""
     },
     "p99": {
       "metric": "vercel.function_invocation.function_duration_ms",
-      "aggregation": "p99"
+      "aggregation": "p99",
+      "filter": "requestHostname:\"rezlee.com\""
     },
     "health_ok": {
       "metric": "vercel.function_invocation.count",
       "aggregation": "count",
-      "filter": "requestPath:\"/api/ops/health\" AND httpStatus:200"
+      "filter": "requestHostname:\"rezlee.com\" AND requestPath:\"/api/ops/health\" AND httpStatus:200"
     },
     "health_bad": {
       "metric": "vercel.function_invocation.count",
       "aggregation": "count",
-      "filter": "requestPath:\"/api/ops/health\" AND httpStatus >= 400"
+      "filter": "requestHostname:\"rezlee.com\" AND requestPath:\"/api/ops/health\" AND httpStatus >= 400"
     },
     "deletion_ticks": {
       "metric": "vercel.function_invocation.count",
       "aggregation": "count",
-      "filter": "requestPath:\"/api/account-deletion/worker\" AND httpStatus >= 200 AND httpStatus < 300"
+      "filter": "requestHostname:\"rezlee.com\" AND requestPath:\"/api/account-deletion/worker\" AND httpStatus >= 200 AND httpStatus < 300"
     },
     "deck_ticks": {
       "metric": "vercel.function_invocation.count",
@@ -38,7 +41,7 @@
       "filter": "requestPath:\"/api/deck/recover-imports\" AND httpStatus >= 200 AND httpStatus < 300"
     }
   },
-  "filter": "environment:production AND requestHostname:\"rezlee.com\"",
+  "filter": "environment:production",
   "outputs": [
     "requests",
     "errors",
