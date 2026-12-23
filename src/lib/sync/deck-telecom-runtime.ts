@@ -8,7 +8,8 @@ import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withAccountOperation, rememberDeckProvider } from "@/lib/account/operations";
-import { createDeckV2Client } from "@/lib/deck/v2-client";
+import { canonicalRegistryId } from "@/lib/deck/registry-identity";
+import { DeckV2ApiError, createDeckV2Client } from "@/lib/deck/v2-client";
 import type { DeckProviderConfig } from "@/lib/deck/provider-config";
 import type { ProviderRow } from "@/lib/providers";
 import { record, telecomImportPlan, telecomBillRows, telecomCoverage, telecomOutcome, telecomInteractionKey, type TelecomPhase, type TelecomSummary } from "@/lib/deck/telecom-import";
@@ -198,7 +199,7 @@ await withAccountOperation(job.user_id, async () => {
         const firstResultAt = Date.parse(run.created_at ?? job.created_at);
         const output = record(run.output);
         const hasRetrievedData = !!run.storage?.length || (Array.isArray(output.bills) && output.bills.length > 0);
-        if (provider.registry_provider_id === ROGERS_REGISTRY_ID && phase.kind === "latest" &&
+        if (canonicalRegistryId(provider.registry_provider_id ?? "") === ROGERS_REGISTRY_ID && phase.kind === "latest" &&
             !job.challenge_key && !job.bill_ids.length && !hasRetrievedData &&
             Number.isFinite(firstResultAt) && Date.now() - firstResultAt >= 120000) {
           const receipt = await db.from("provider_sync_runs").select("metadata").eq("id", job.sync_run_id!).eq("user_id", job.user_id).single();
@@ -289,13 +290,21 @@ await withAccountOperation(job.user_id, async () => {
         return;
       }
     });  
-} catch {
-    if (job.failures >= 4) {
+} catch (error) {
+    const missingTask = error instanceof DeckV2ApiError && error.status === 404 &&
+      (error.code === "task_not_found" || error.type === "task_not_found");
+    const stop = missingTask || job.failures >= 4;
+    const message = missingTask
+      ? "Automatic import is unavailable for this provider. You can upload a bill instead. Saved bills are safe."
+      : "The import paused. Your saved bills are safe. Try again to continue.";
+    if (stop) {
       if (job.phases[0]?.workflowRunId) await update({ phases: job.phases.map(p => ({ ...p, workflowCancellationPending: true })) });
-      await db.from("providers").update({ connection_status: "sync_failed", sync_status: "sync_failed", requires_user_action: false, user_action_message: "Your bill import paused. Try again to continue.", sync_failure_reason: "import_processing_failed" }).eq("id", job.provider_id).eq("deck_credential_id", job.credential_id);
-      await queueTelecomPush(db, { userId: job.user_id, providerId: job.provider_id, jobId: id, key: `${id}:stopped`, kind: "stopped", title: "Your bill import needs attention", body: "Your saved bills are safe. Tap to continue the import." });
+      await db.from("providers").update({ connection_status: "sync_failed", sync_status: "sync_failed", requires_user_action: false, user_action_message: message, sync_failure_reason: missingTask ? "task_not_found" : "import_processing_failed" }).eq("id", job.provider_id).eq("deck_credential_id", job.credential_id);
     }
-    await update({ failures: job.failures + 1, status: job.failures >= 4 ? (job.bill_ids.length ? "partial" : "failed") : job.status, message: job.failures >= 4 ? "The import paused. Your saved bills are safe. Try again to continue." : job.message, next_attempt_at: new Date(Date.now() + Math.min(300000, 15000 * 2 ** job.failures)).toISOString() });
+    await update({ failures: job.failures + 1, status: stop ? (job.bill_ids.length ? "partial" : "failed") : job.status, message: stop ? message : job.message, ...(stop ? { finished_at: now, verification_expires_at: null } : {}), next_attempt_at: new Date(Date.now() + Math.min(300000, 15000 * 2 ** job.failures)).toISOString() });
+    if (stop) {
+      await queueTelecomPush(db, { userId: job.user_id, providerId: job.provider_id, jobId: id, key: `${id}:stopped`, kind: "stopped", title: "Your bill import needs attention", body: message });
+    }
   } finally { await db.from("deck_telecom_imports").update({ lease_token: null, lease_until: null }).eq("id", id).eq("lease_token", lease); }
 }
 export async function processTelecomEvent(taskRunId: string): Promise<boolean> {
@@ -339,6 +348,9 @@ export async function recoverTelecomImports() {
   await retryTelecomCancellations();
   const db = createAdminClient(); const q = await db.from("deck_telecom_imports").select("id").in("status", active).lte("next_attempt_at", new Date().toISOString()).order("next_attempt_at").limit(12);
   if (q.error) throw Error("Could not read pending bill imports");
-  for (const j of q.data ?? []) { await advanceTelecomImport(j.id); await advanceTelecomImport(j.id); }
+  for (const j of q.data ?? []) {
+    try { await advanceTelecomImport(j.id); await advanceTelecomImport(j.id); }
+    catch { console.error("[deck:telecom] Import needs another recovery attempt"); }
+  }
   await deliverTelecomPushes(db); return { checked: q.data?.length ?? 0 };
 }
