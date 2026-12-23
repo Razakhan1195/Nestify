@@ -331,8 +331,22 @@ export async function retryTelecomCancellations(dependencies?: { db: SupabaseCli
   }
 }
 export async function recoverTelecomImports() {
+  try { await recoverWorkflowCancellations(); }
+  catch { console.error("[deck:telecom] Workflow cleanup needs another recovery attempt"); }
+  try { await retryTelecomCancellations(); }
+  catch { console.error("[deck:telecom] Task cleanup needs another recovery attempt"); }
+  const db = createAdminClient(); const q = await db.from("deck_telecom_imports").select("id").in("status", active).lte("next_attempt_at", new Date().toISOString()).order("next_attempt_at").limit(12);
+  if (q.error) throw Error("Could not read pending bill imports");
+  for (const j of q.data ?? []) {
+    try { await advanceTelecomImport(j.id); await advanceTelecomImport(j.id); }
+    catch { console.error("[deck:telecom] Import needs another recovery attempt"); }
+  }
+  await deliverTelecomPushes(db); return { checked: q.data?.length ?? 0 };
+}
+
+async function recoverWorkflowCancellations() {
   const cleanupDb = createAdminClient(), cleanupDeck = createDeckV2Client();
-  const cleanup = await cleanupDb.from("deck_telecom_imports").select("id,phases").contains("phases", [{ workflowCancellationPending: true }]).limit(12);
+  const cleanup = await cleanupDb.from("deck_telecom_imports").select("id,phases").filter("phases", "cs", JSON.stringify([{ workflowCancellationPending: true }])).limit(12);
   if (cleanup.error) throw Error("Could not read workflow cleanup requests.");
   for (const job of cleanup.data ?? []) {
     const phases = job.phases as TelecomPhase[];
@@ -345,12 +359,4 @@ export async function recoverTelecomImports() {
       if (["completed", "failed", "canceled"].includes(run.status)) await checked(cleanupDb.from("deck_telecom_imports").update({ phases: phases.map(p => ({ ...p, workflowCancellationPending: false })) }).eq("id", job.id));
     } catch { /* Durable marker remains until a later recovery tick succeeds. */ }
   }
-  await retryTelecomCancellations();
-  const db = createAdminClient(); const q = await db.from("deck_telecom_imports").select("id").in("status", active).lte("next_attempt_at", new Date().toISOString()).order("next_attempt_at").limit(12);
-  if (q.error) throw Error("Could not read pending bill imports");
-  for (const j of q.data ?? []) {
-    try { await advanceTelecomImport(j.id); await advanceTelecomImport(j.id); }
-    catch { console.error("[deck:telecom] Import needs another recovery attempt"); }
-  }
-  await deliverTelecomPushes(db); return { checked: q.data?.length ?? 0 };
 }
